@@ -23,6 +23,19 @@ Thanos uses your own Cursor account. Review calls count toward its usage and may
 
 ## Install
 
+### Homebrew
+
+```sh
+brew install kevincorvallis/tap/thanos-review
+cross-review --help
+```
+
+Homebrew installs the command and Python. Install Cursor CLI separately, then log in as described above. Homebrew does not call models or change your assistant settings.
+
+Homebrew stores the optional assistant skill at `$(brew --prefix thanos-review)/share/thanos/skills/thanos`. Follow the tap's [skill setup instructions](https://github.com/kevincorvallis/homebrew-tap#optional-thanos-skill) to add it to Codex. Keep any existing skill changes before replacing a manual installation.
+
+### Download or source
+
 Download `thanos-0.1.0.zip` from [Releases](https://github.com/kevincorvallis/thanos/releases/latest), extract it, open the extracted folder in Terminal, and run:
 
 ```sh
@@ -51,9 +64,11 @@ In a desktop ChatGPT environment that exposes local skills and execution, select
 
 Write a self-contained UTF-8 brief outside the repository. Include the goal, constraints, relevant code or design, and actual test evidence. File paths and URLs alone are not enough: reviewers cannot open them.
 
+With Homebrew, use `cross-review`. For a manual installation, use `~/bin/cross-review` in the examples below.
+
 ```sh
-~/bin/cross-review models
-~/bin/cross-review run /path/to/private/brief.md --mode design
+cross-review models
+cross-review run /path/to/private/brief.md --mode design
 ```
 
 | Mode | Use it for |
@@ -64,10 +79,10 @@ Write a self-contained UTF-8 brief outside the repository. Include the goal, con
 | `adversarial` | Counterexamples, failure cases, and recovery gaps |
 | `code` | A bounded diff or implementation with surrounding contracts |
 
-The defaults are Claude Opus 5.5 (`claude-opus-5-5-medium`) and Gemini 4 Argon (`gemini-4-argon-high`). Availability is determined by your live Cursor catalogue. Thanos stops if an exact model is unavailable; it does not silently choose another. To select available alternatives, supply exact IDs:
+The defaults are Claude Opus 5.5 (`claude-opus-5-5-medium`) and Gemini 4 Argon (`gemini-4-argon-high`). Your live Cursor catalogue determines availability. Thanos stops if an exact model is unavailable; it does not silently choose another. To select available alternatives, supply exact IDs:
 
 ```sh
-~/bin/cross-review run /path/to/private/brief.md --mode planning \
+cross-review run /path/to/private/brief.md --mode planning \
   --claude-model EXACT_CLAUDE_ID --gemini-model EXACT_GEMINI_ID
 ```
 
@@ -91,11 +106,21 @@ Model agreement is not evidence that an implementation works. Verify findings ag
 
 Only the text you put in the brief is intentionally submitted. UI reviews receive written observations or DOM/accessibility excerpts, **not screenshot pixels**. The reviewers cannot inspect the working repository, follow links, or run tests through this workflow.
 
-Each reviewer runs in a separate temporary workspace with Cursor ask mode, sandboxing, and project-level tool denials. Thanos rejects tool activity in review events. These controls do not certify complete process isolation: Cursor startup and account-level configuration may still apply. The CLI uses its normal authentication; credentials are not bundled or copied by Thanos.
+Each reviewer runs in a separate temporary workspace with Cursor ask mode, sandboxing, and project-level tool denials. Thanos rejects tool activity in review events. These controls do not certify complete process isolation: Cursor startup and account-level configuration may still apply. The CLI uses its normal authentication; Thanos does not bundle or copy credentials.
 
 The brief and outputs are stored locally with owner-only permissions, but review text is sent through Cursor to the selected models. Include only material you are authorized to share, omit secrets, and review Cursor's applicable data-handling settings. Local artifacts are retained until you remove them. Do not commit them to a public repository.
 
 ## Update or uninstall
+
+For a Homebrew installation:
+
+```sh
+brew upgrade kevincorvallis/tap/thanos-review
+# To remove the command:
+brew uninstall kevincorvallis/tap/thanos-review
+```
+
+An optional skill copied into Codex stays there until you remove or update it.
 
 From a newer release folder, run `python3 install.py --replace`. The installer backs up changed files before replacing them. Keep any customizations you want to merge later.
 
